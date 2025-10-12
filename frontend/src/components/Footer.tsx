@@ -18,10 +18,15 @@ const Footer: React.FC = () => {
   ];
 
   const socialLinks = [
+    // {
+    //   name: 'GitHub',
+    //   icon: Github,
+    //   url: 'https://github.com/Pawan-web-dev',
+    // },
     {
-      name: 'GitHub',
-      icon: Github,
-      url: 'https://github.com/Pawan-web-dev',
+      name: 'LinkedIn',
+      icon: Linkedin,
+      url: 'https://www.linkedin.com/in/pawan-kumar-89a738274/',
     },
     {
       name: 'Instagram',
@@ -31,7 +36,7 @@ const Footer: React.FC = () => {
     {
       name: 'Email',
       icon: Mail,
-      url: 'mailto:pdeveloper133@gmail.com',
+      url: 'mailto:developerpk9@gmail.com',
     },
   ];
 

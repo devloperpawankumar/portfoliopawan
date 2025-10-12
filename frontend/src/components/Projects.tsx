@@ -109,14 +109,32 @@ const Projects: React.FC = () => {
   tech: ['HTML', 'CSS', 'Javascript', 'Bootstrap'],
   liveUrl: 'https://carserviceweb.netlify.app/',
  
+},
+{
+  id: 9,
+  title: 'LinkifyConnect',
+  category: 'Full Stack',
+  description: 'Developed a professional networking platform inspired by LinkedIn, enabling users to create profiles, connect, and share posts in real time. ',
+  image: 'images/linkedin2.png', // You can replace this with an actual task management app image
+  tech: ['NextJs', 'Node.js', 'Express', 'MongoDB', 'nodemailer', 'javascript', 'JWT', 'Mongoose','Pure CSS',"React-Redux"],
+  liveUrl: 'https://linkedin-socail.vercel.app/',
+  // githubUrl: 'https://github.com/yourusername/task-manager'
+},
+{
+  id: 10,
+  title: 'LMS Platform',
+  category: 'Full Stack',
+  description: 'Developed a comprehensive Learning Management System (LMS) using the MERN stack with TypeScript, allowing students to enroll in courses, track learning progress, ask questions, and download completion certificates. .',
+  image: 'images/lms.png', // You can replace this with an actual blog platform image
+  tech: ['React', 'TypeScript', 'Node.js',"React-Redux", 'MongoDB', 'JWT', 'Tailwind CSS','Mongoose',"Express","Nodemailer"],
+  liveUrl: 'https://lms-ten-lovat.vercel.app/',
+  // githubUrl: 'https://github.com/yourusername/blog-platform'
 }
 
   ];
   
-  const tabs = ['All'];
-
-  // for future use when we will add full stack projects:
-  //  const tabs = ['All', 'Full Stack', 'Frontend'];
+  // Tab categories for filtering projects
+  const tabs = ['All', 'Full Stack', 'Frontend'];
 
   const filteredProjects = activeTab === 'All' 
     ? projects 
@@ -171,14 +189,16 @@ const Projects: React.FC = () => {
                     >
                       <ExternalLink className="w-5 h-5" />
                     </a>
-                    {/* <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-white/20 backdrop-blur-sm text-white p-2 rounded-full hover:bg-white/30 transition-all duration-200"
-                    >
-                      <Github className="w-5 h-5" />
-                    </a> */}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-white/20 backdrop-blur-sm text-white p-2 rounded-full hover:bg-white/30 transition-all duration-200"
+                      >
+                        <Github className="w-5 h-5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>

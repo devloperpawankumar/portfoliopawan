@@ -5,8 +5,8 @@ const Resume: React.FC = () => {
   const handleDownloadResume = () => {
    // this would trigger a download
     const link = document.createElement("a");
-  link.href = "/Resume.pdf"; // File is in public folder
-  link.download = "Resume.pdf"; 
+  link.href = "/PAWAN KUMAR CV__.pdf"; // File is in public folder
+  link.download = "PAWAN KUMAR CV__.pdf"; 
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -39,17 +39,17 @@ const Resume: React.FC = () => {
       icon: Briefcase,
       items: [
         {
-           title: 'Junior Full-Stack Developer',
+           title: ' Full-Stack Developer',
     institution: 'Qavi Tech',
     year: '2024',
-    details: 'Built small-scale full-stack apps using React, Node.js, and MongoDB.'
+    details: 'Built small-scale full-stack web apps using React, Node.js, and MongoDB.'
   },
-  {
-    title: 'Freelance Web Developer',
-    institution: 'Fiverr',
-    year: '2024-Present',
-    details: 'Providing full-stack web development services to global clients.'
-  },
+  // {
+  //   title: 'Freelance Web Developer',
+  //   institution: 'Fiverr',
+  //   year: '2024-Present',
+  //   details: 'Providing full-stack web development services to global clients.'
+  // },
 
   {
   title: 'Coding Competition Participant',

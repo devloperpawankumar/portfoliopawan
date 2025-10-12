@@ -3,14 +3,14 @@ import { Code, Database, Globe, Zap } from 'lucide-react';
 
 const About: React.FC = () => {
   const skills = [
-    { name: 'Frontend', icon: Globe, items: ['React', 'Angular', 'Next.js', 'Tailwind CSS'] },
-    { name: 'Backend & Database', icon: Database, items: ['Node.js', 'Express', 'PHP', 'MongoDB', 'MySql'] },
-    { name: 'Tools', icon: Code, items: ['Git', 'Docker', 'AWS', 'Figma'] },
-    { name: 'Other', icon: Zap, items: ['GraphQL', 'REST APIs', 'Testing', 'CI/CD', 'SEO'] },
+    { name: 'Frontend', icon: Globe, items: ['React', "React-Redux", 'Next.js', 'Tailwind CSS',"Bootstrap"] },
+    { name: 'Backend & Database', icon: Database, items: ['Node.js', 'Express', 'Mongoose ODM', 'MongoDB', 'MySql'] },
+    { name: 'Tools', icon: Code, items: ['Git', 'GitHub', 'AWS', 'PostMan', 'GitBash', 'VS Code'] },
+    { name: 'Other', icon: Zap, items: ['Vercel', 'REST APIs', 'Testing', 'Cloudinary', 'Netlify',"JWT token","Express-Validator"] },
   ];
 
   return (
-    <section id="about" className="py-20 px-4">
+    <section id="about" className="md:py-20 py-0 px-4">
       <div className="max-w-6xl mx-auto">
         <h2 className="text-4xl md:text-5xl font-bold text-center text-white mb-16">
           About <span className="bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent">Me</span>
@@ -21,13 +21,26 @@ const About: React.FC = () => {
           <div className="relative">
             <div className="bg-gradient-to-br from-purple-500/20 to-teal-500/20 rounded-2xl p-8 backdrop-blur-sm border border-white/10">
               <img
-                src="/images/Profile.jpg"
+                src="/images/GoldMedalist.jpg"
                 alt="Developer at work"
                 className="w-full h-100 object-cover rounded-xl shadow-lg"
               />
-              <div className="absolute -bottom-4 -right-4 bg-gradient-to-r from-purple-500 to-teal-500 text-white p-4 rounded-xl shadow-lg">
-                <p className="font-semibold">3+ Years</p>
-                <p className="text-sm">Experience</p>
+              <div className="absolute md:-bottom-7 md:-right-7 -bottom-5 -right-1 flex items-center gap-3 drop-shadow-2xl animate-tada z-20">
+             
+                <div className="bg-gradient-to-r from-yellow-200 via-yellow-400 to-yellow-500 px-2 py-1 md:px-6 md:py-4 rounded-2xl shadow-xl border border-yellow-300 flex flex-col items-start relative">
+                  <span className="absolute -top-4 -right-4 text-yellow-400 animate-bounce text-3xl drop-shadow-lg">✨</span>
+                  <span className="uppercase md:text-lg md:text-xl font-extrabold tracking-widest text-yellow-900 flex items-center gap-2 drop-shadow">
+                    <svg className="md:w-7 md:h-7 w-4 h-4 text-yellow-500 animate-wiggle inline" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2.5L12.309 8.233L18.541 8.765L13.769 12.847L15.272 18.931L10 15.327L4.728 18.931L6.231 12.847L1.459 8.765L7.691 8.233L10 2.5Z"/></svg>
+                    Gold Medalist
+                  </span>
+                  <span className="mt-1 text-[9px] md:text-[13px] text-yellow-900 font-semibold tracking-wide">
+                    <span className="bg-yellow-100/80 rounded px-2 py-0.5">🏆 Dept. Computer Science, NED 🏆</span>
+                  </span>
+                  <span className="mt-2 flex items-center gap-1 text-xs text-yellow-800 font-mono italic">
+                    <svg className="w-4 h-4 text-yellow-600 animate-twinkle" fill="#facc15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>
+                    Highest CGPA Awarded
+                  </span>
+                </div>
               </div>
             </div>
           </div>

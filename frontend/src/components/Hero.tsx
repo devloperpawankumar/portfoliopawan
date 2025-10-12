@@ -42,22 +42,22 @@ const Hero: React.FC = () => {
         </div>
 
         <div className="flex justify-center space-x-6">
-          <a
+          {/* <a
             href="https://github.com/Pawan-web-dev"
             target="_blank"
             rel="noopener noreferrer"
             className="text-white hover:text-purple-300 transition-colors duration-200 transform hover:scale-110"
           >
             <Github className="w-8 h-8" />
-          </a>
-          <a
+          </a> */}
+          {/* <a
             href="https://www.instagram.com/pawandeveloper/"
             target="_blank"
             rel="noopener noreferrer"
             className="text-white hover:text-purple-300 transition-colors duration-200 transform hover:scale-110"
           >
             <Instagram className="w-8 h-8" />
-          </a>
+          </a> */}
         </div>
 
         {/* Floating animation elements */}
