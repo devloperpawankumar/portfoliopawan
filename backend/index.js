@@ -5,6 +5,7 @@ const app=express()
 require('dotenv').config()
 app.use(express.json())
 
+// cors policy
 
 app.use(cors({origin: 'https://pawanportfolio-plum.vercel.app',
     methods: ['GET', 'POST'],
