@@ -7,11 +7,12 @@ app.use(express.json())
 
 // cors policy
 
-app.use(cors({origin: 'https://pawanportfolio-plum.vercel.app',
-    methods: ['GET', 'POST'],
-  credentials: true
-}
-))
+app.use(cors({
+  origin: 'https://pawanportfolio-plum.vercel.app',
+  methods: ['GET', 'POST'],
+  credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization']
+}))
 
 // Extra manual headers (Vercel sometimes requires this
 const port=process.env.PORT;
@@ -24,7 +25,9 @@ app.get("/",(req,res)=>{
 
 app.post("/send-email",async(req,res)=>{
     const{name,email,subject,message}=req.body;
-    console.log('reqbody', req.body)
+    console.log('Request received:', req.body)
+    console.log('Environment check - USER:', process.env.USER ? 'Set' : 'Not set')
+    console.log('Environment check - PASS:', process.env.PASS ? 'Set' : 'Not set')
 
    const transpoter= nodemailer.createTransport({
 
@@ -57,8 +60,11 @@ ${message}
     
     
   } catch (err) {
-    console.error(err)
-    res.status(500).json({message:'Error in sending Email'})
+    console.error('Email sending error:', err)
+    res.status(500).json({
+      message:'Error in sending Email',
+      error: err.message
+    })
     
   }
 
