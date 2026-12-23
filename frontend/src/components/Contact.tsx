@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
-import api from "../api/axios";
+import SectionShell from './SectionShell';
+import { API_URL } from '../config';
+import { useContent } from '../content/useContent';
+import type { Section } from '../content/types';
 import { Mail, Phone, MapPin, Send, CheckCircle } from 'lucide-react';
 import axios from 'axios';
 
-const Contact: React.FC = () => {
+const Contact = ({ section }: { section: Section }) => {
+  const { settings } = useContent();
+  const details = [
+    { label: 'Email', value: settings.email, Icon: Mail },
+    { label: 'Phone', value: settings.phone, Icon: Phone },
+    { label: 'Location', value: settings.location, Icon: MapPin },
+  ].filter((d) => d.value);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -19,21 +28,18 @@ const Contact: React.FC = () => {
  setIsSubmitting(true); // Start loading
   
   try {
-    await axios.post(`${api}/send-email`, formData);
+    await axios.post(`${API_URL}/send-email`, formData);
     setIsSubmitted(true);
     setFormData({ name: '', email: '', subject: '', message: '' });
 
     setTimeout(() => setIsSubmitted(false), 5000);
-  } catch (err: any) {
-    console.error('Axios Error:', err.message);
-    alert('Failed to send email');
+  } catch (err) {
+    console.error('Could not send message:', err);
+    alert((axios.isAxiosError(err) && err.response?.data?.message) || 'Failed to send message');
   }finally {
     setIsSubmitting(false); // Stop loading 
   }
 
-    console.log('Form data:', formData);
-    
-  
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -44,53 +50,26 @@ const Contact: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 px-4 bg-black/20">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-4xl md:text-5xl font-bold text-center text-white mb-16">
-          Get In <span className="bg-gradient-to-r from-purple-400 to-teal-400 bg-clip-text text-transparent">Touch</span>
-        </h2>
-
+    <SectionShell section={section} shaded>
         <div className="grid lg:grid-cols-2 gap-12">
           {/* Contact Info */}
           <div>
             <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 mb-8">
-              <h3 className="text-2xl font-bold text-white mb-6">Let's Work Together</h3>
-              <p className="text-purple-200 text-lg leading-relaxed mb-8">
-                I'm always interested in new opportunities and exciting projects. 
-                Whether you need a full-stack developer for your team or have a project in mind, 
-                let's discuss how we can bring your ideas to life.
-              </p>
+              <h3 className="text-2xl font-bold text-white mb-6">{settings.contactHeading}</h3>
+              <p className="text-purple-200 text-lg leading-relaxed mb-8">{settings.contactText}</p>
 
               <div className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <div className="bg-gradient-to-r from-purple-500 to-teal-500 p-3 rounded-xl">
-                    <Mail className="w-5 h-5 text-white" />
+                {details.map(({ label, value, Icon }) => (
+                  <div key={label} className="flex items-center gap-4">
+                    <div className="bg-gradient-to-r from-accent to-accent2 p-3 rounded-xl">
+                      <Icon className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-white font-medium">{label}</p>
+                      <p className="text-purple-200 break-all">{value}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-white font-medium">Email</p>
-                    <p className="text-purple-200">developerpk9@gmail.com</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="bg-gradient-to-r from-purple-500 to-teal-500 p-3 rounded-xl">
-                    <Phone className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-white font-medium">Phone</p>
-                    <p className="text-purple-200">+92 3240133166</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="bg-gradient-to-r from-purple-500 to-teal-500 p-3 rounded-xl">
-                    <MapPin className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-white font-medium">Location</p>
-                    <p className="text-purple-200">Karachi</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
@@ -98,10 +77,6 @@ const Contact: React.FC = () => {
           {/* Contact Form */}
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
             <h3 className="text-2xl font-bold text-white mb-6">Send Message</h3>
-            {/* <p className="text-purple-200 mb-6">
-              <strong>Note:</strong> This form will be connected with Node.js + Nodemailer backend for email functionality.
-            </p> */}
-
            {isSubmitting ? (
   // 🔄 Spinner UI
   <div className="text-center py-12">
@@ -183,7 +158,7 @@ const Contact: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-purple-500 to-teal-500 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 inline-flex items-center justify-center gap-3"
+                  className="w-full bg-gradient-to-r from-accent to-accent2 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg hover:shadow-accent/25 transition-all duration-300 transform hover:scale-105 inline-flex items-center justify-center gap-3"
                 >
                   Send Message
                   <Send className="w-5 h-5" />
@@ -192,8 +167,7 @@ const Contact: React.FC = () => {
             )}
           </div>
         </div>
-      </div>
-    </section>
+    </SectionShell>
   );
 };
 

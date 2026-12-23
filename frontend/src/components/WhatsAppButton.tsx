@@ -1,13 +1,14 @@
-import React from 'react';
-import { MessageCircle} from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
+import { useContent } from '../content/useContent';
 
-const WhatsAppButton: React.FC = () => {
+const WhatsAppButton = () => {
+  const { whatsappNumber, whatsappMessage } = useContent().settings;
   const handleWhatsAppClick = () => {
-    const phoneNumber = '+923240133166';
-    const message = 'Hi! I found your portfolio and would like to discuss a project.';
-    const whatsappUrl = `https://wa.me/${phoneNumber.replace('+', '')}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
+    const whatsappUrl = `https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappMessage)}`;
+    window.open(whatsappUrl, '_blank', 'noopener');
   };
+
+  if (!whatsappNumber) return null;
 
   return (
     <button
