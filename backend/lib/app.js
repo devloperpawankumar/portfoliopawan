@@ -22,7 +22,15 @@ function createApp({ store, sendMail }) {
   app.use(express.json({ limit: '200kb' }))
 
   const db = async (req, res, next) => {
-    await store.connect()
+    try {
+      await store.connect()
+    } catch (err) {
+      console.error('Database connection failed:', err.message)
+      const reason = process.env.MONGODB_URI
+        ? 'The server cannot connect to the database. Check MONGODB_URI and Atlas Network Access.'
+        : 'MONGODB_URI is not set on the server.'
+      return res.status(503).json({ message: reason })
+    }
     next()
   }
 
