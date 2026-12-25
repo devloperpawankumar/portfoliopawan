@@ -11,7 +11,7 @@ export interface Settings {
   defaultTheme: string; siteTitle: string; siteDescription: string; footerText: string; copyright: string;
 }
 
-interface Base { id: string }
+interface Base { id: string; popup?: boolean; popupAt?: string }
 export interface Section extends Base { type: string; slug: string; eyebrow: string; title: string; subtitle: string }
 export interface Project extends Base {
   slug: string; title: string; categoryId: string; description: string; image: string;
@@ -40,7 +40,7 @@ export interface Current extends Base {
   title: string; role: string; status: string; progress: number | null; description: string;
   tech: string[]; link: string; image: string;
 }
-export interface Update extends Base { title: string; date: string; tag: string; body: string; image: string; link: string; popup: boolean }
+export interface Update extends Base { title: string; date: string; tag: string; body: string; image: string; link: string }
 export interface Block extends Base { section: string; title: string; body: string; image: string; linkLabel: string; linkUrl: string }
 export interface NavItem extends Base { label: string; url: string }
 

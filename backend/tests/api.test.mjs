@@ -113,6 +113,19 @@ describe('content', () => {
       expect((await create('education', { ...entry, ...bad }, false)).body.field).toBe('marksTotal')
     }
   })
+  it('restamps a popup only when its content changes', async () => {
+    const data = { title: 'Work in progress', popup: true }
+    const made = (await create('current', data, false)).body
+    expect(made.data.popupAt).toBeTruthy()
+    const put = async (next) => (await as('put', `/api/admin/items/current/${made.id}`).send({ data: next, published: false })).body.data
+    expect((await put(made.data)).popupAt).toBe(made.data.popupAt)
+    await new Promise((r) => setTimeout(r, 5))
+    expect((await put({ ...made.data, status: 'Nearly done' })).popupAt > made.data.popupAt).toBe(true)
+    for (const type of ['projects', 'posts', 'achievements', 'certifications']) {
+      const { body } = await as('get', '/api/admin/schema')
+      expect(body.collections[type].fields.filter((f) => f.name === 'popup')).toHaveLength(1)
+    }
+  })
   it('marks an update as a popup only when asked', async () => {
     const plain = (await create('updates', { title: 'Plain' }, false)).body
     const popup = (await create('updates', { title: 'Popup', popup: true }, false)).body

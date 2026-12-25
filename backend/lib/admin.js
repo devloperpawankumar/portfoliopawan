@@ -112,8 +112,18 @@ function adminRoutes({ store, auth }) {
   admin.get('/items/:type', collection, async (req, res) => {
     res.json(await store.listItems(req.params.type))
   })
+  // Visitors see a popup again only after the item was changed and saved.
+  const stamp = ({ data, published }, previous) => {
+    if (data.popup) {
+      const { popupAt, ...before } = previous?.data ?? {}
+      const same = popupAt && JSON.stringify(cleanFields(schema.collections[previous.type].fields, before)) === JSON.stringify(data)
+      data.popupAt = same ? popupAt : new Date().toISOString()
+    }
+    return { data, published }
+  }
+
   admin.post('/items/:type', collection, async (req, res) => {
-    const item = await store.createItem(req.params.type, await itemFrom(req), req.collection.newOnTop)
+    const item = await store.createItem(req.params.type, stamp(await itemFrom(req)), req.collection.newOnTop)
     log('created', req.params.type, titleOf(req, item))
     res.status(201).json(item)
   })
@@ -124,7 +134,8 @@ function adminRoutes({ store, auth }) {
     res.sendStatus(204)
   })
   admin.put('/items/:type/:id', collection, async (req, res) => {
-    const item = await store.updateItem(req.params.type, req.params.id, await itemFrom(req, req.params.id))
+    const previous = await store.getItem(req.params.type, req.params.id)
+    const item = await store.updateItem(req.params.type, req.params.id, stamp(await itemFrom(req, req.params.id), previous))
     if (!item) return res.sendStatus(404)
     log('updated', req.params.type, titleOf(req, item))
     res.json(item)
