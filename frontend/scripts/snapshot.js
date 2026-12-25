@@ -11,7 +11,7 @@ const get = async (path) => {
 
 try {
   const content = await get('/api/content');
-  if (!content.collections?.navigation) throw new Error('the API has not been upgraded yet');
+  if (!content.settings?.siteUrl) throw new Error('the API has not been upgraded yet');
   await writeFile('dist/content.json', JSON.stringify(content));
   const file = 'dist/index.html';
   await writeFile(file, injectMeta(await readFile(file, 'utf8'), await get('/api/seo?path=/')));
