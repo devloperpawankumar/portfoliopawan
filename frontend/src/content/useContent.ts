@@ -3,10 +3,10 @@ import axios from 'axios';
 import { API_URL } from '../config';
 import type { Content } from './types';
 
-const CACHE_KEY = 'portfolio-content';
+const CACHE_KEY = 'portfolio-content-v2';
 
 const isContent = (data: unknown): data is Content =>
-  Boolean((data as Content)?.settings?.heroName && (data as Content)?.collections?.sections);
+  Boolean((data as Content)?.settings?.heroName && (data as Content)?.collections?.navigation);
 
 function readCache(): Content | null {
   try {

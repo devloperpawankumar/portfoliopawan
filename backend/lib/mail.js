@@ -6,13 +6,13 @@ const credentials = () => ({
   pass: process.env.MAIL_PASS || process.env.PASS,
 })
 
-async function sendContactMail({ name, email, subject, message }) {
+async function sendContactMail({ name, email, subject, message }, to) {
   const auth = credentials()
   if (!auth.pass) throw new Error('Mail is not configured')
   await nodemailer.createTransport({ service: 'gmail', auth }).sendMail({
     from: auth.user,
     replyTo: email,
-    to: auth.user,
+    to: to || auth.user,
     subject: `📨 Portfolio Contact: ${subject}`,
     text: `You received a message from your portfolio website.
 
