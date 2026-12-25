@@ -1,4 +1,4 @@
-// Uploads go to Cloudinary when CLOUDINARY_URL is set, otherwise into the database.
+// Files go to Cloudinary when CLOUDINARY_URL is set, otherwise into the database.
 
 const TYPES = {
   'image/jpeg': (b) => b[0] === 0xff && b[1] === 0xd8,
@@ -11,20 +11,29 @@ const TYPES = {
 // SVG is left out on purpose: it can carry scripts.
 const isAllowed = (contentType, buffer) => Boolean(TYPES[contentType]?.(buffer))
 
+const cloudinary = () => require('cloudinary').v2
+
 function uploadToCloudinary(buffer) {
-  const { v2: cloudinary } = require('cloudinary')
   return new Promise((resolve, reject) => {
-    cloudinary.uploader
+    cloudinary().uploader
       .upload_stream({ folder: 'portfolio', resource_type: 'auto' }, (err, result) =>
-        err ? reject(err) : resolve(result.secure_url))
+        err ? reject(err) : resolve(result))
       .end(buffer)
   })
 }
 
-async function saveUpload(store, { buffer, contentType, filename }) {
-  if (process.env.CLOUDINARY_URL) return uploadToCloudinary(buffer)
-  const id = await store.saveMedia({ data: buffer, contentType, filename })
-  return `/api/media/${id}`
+// Returns the fields to store for a new or replaced file.
+async function storeFile({ buffer, contentType, filename }) {
+  const fields = { filename, contentType, size: buffer.length, url: '', publicId: '', data: undefined }
+  if (!process.env.CLOUDINARY_URL) return { ...fields, data: buffer }
+  const result = await uploadToCloudinary(buffer)
+  return { ...fields, url: result.secure_url, publicId: `${result.resource_type}:${result.public_id}` }
 }
 
-module.exports = { TYPES: Object.keys(TYPES), isAllowed, saveUpload }
+async function removeFile(publicId) {
+  if (!publicId || !process.env.CLOUDINARY_URL) return
+  const [resourceType, ...rest] = publicId.split(':')
+  await cloudinary().uploader.destroy(rest.join(':'), { resource_type: resourceType })
+}
+
+module.exports = { TYPES: Object.keys(TYPES), isAllowed, storeFile, removeFile }
