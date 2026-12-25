@@ -131,7 +131,7 @@ async function migrate(store, { dryRun = false, log = () => {} } = {}) {
     accentColorDark: '#8ab4ff',
     defaultTheme: 'system',
     siteDescription: settings.heroTagline || '',
-    siteUrl: 'https://pawanportfolio-plum.vercel.app',
+    siteUrl: 'https://pawankumar-dev.vercel.app',
     heroButtons: [{ label: 'Get in touch', url: '#contact', style: 'primary' }],
   }
   const firstRun = !settings.heroRole

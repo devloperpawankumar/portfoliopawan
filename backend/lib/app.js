@@ -7,7 +7,7 @@ const adminRoutes = require('./admin')
 const { visitFrom, dayOf } = require('./analytics')
 const { ValidationError } = require('./validate')
 
-const DEFAULT_ORIGINS = 'https://pawanportfolio-plum.vercel.app,http://localhost:5173'
+const DEFAULT_ORIGINS = 'https://pawankumar-dev.vercel.app,https://pawanportfolio-plum.vercel.app,http://localhost:5173'
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const LIMITS = { name: 100, email: 200, subject: 200, message: 5000 }
 
