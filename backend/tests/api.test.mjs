@@ -104,6 +104,15 @@ describe('content', () => {
     expect((await create('posts', { title: 'x', categoryId: 'a'.repeat(24) })).status).toBe(400)
     expect((await as('get', '/api/admin/items/__proto__')).status).toBe(404)
   })
+  it('stores education marks and rejects impossible ones', async () => {
+    const entry = { degree: 'Test degree', institution: 'Test' }
+    const saved = await create('education', { ...entry, marksObtained: '3.7', marksTotal: '4' }, false)
+    expect(saved.body.data).toMatchObject({ marksObtained: 3.7, marksTotal: 4 })
+    expect((await create('education', entry, false)).status).toBe(201)
+    for (const bad of [{ marksObtained: 5, marksTotal: 4 }, { marksObtained: 3 }, { marksTotal: 4 }, { marksObtained: 0, marksTotal: 0 }]) {
+      expect((await create('education', { ...entry, ...bad }, false)).body.field).toBe('marksTotal')
+    }
+  })
   it('handles the blog: web address, clean HTML, drafts and reading time', async () => {
     const body = '<p onclick="x()">Hello</p><script>alert(1)</script><a href="javascript:alert(1)">bad</a>'
     const first = (await create('posts', { title: 'My First Post!', body })).body
