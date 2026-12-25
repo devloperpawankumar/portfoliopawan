@@ -244,6 +244,7 @@ const collections = {
     newOnTop: true,
     fields: [
       title(),
+      f('popup', 'Show as a popup to visitors (once each)', 'boolean'),
       f('date', 'Date', 'date'),
       f('tag', 'Tag (e.g. Launch, Award)'),
       f('body', 'Text', 'textarea'),

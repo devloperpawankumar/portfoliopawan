@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Menu, MessageCircle, Moon, Sun, X } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import Img from '../ui/Img';
+import NewsPopup from '../ui/NewsPopup';
 import SmartLink from '../ui/SmartLink';
 import SocialLinks from './SocialLinks';
 import { asset } from '../../config';
@@ -88,6 +89,8 @@ const Layout = () => {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
+
+      <NewsPopup />
 
       <footer className="border-t border-line py-12">
         <div className="wrap flex flex-col gap-8 md:flex-row md:items-end md:justify-between">

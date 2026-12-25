@@ -113,6 +113,11 @@ describe('content', () => {
       expect((await create('education', { ...entry, ...bad }, false)).body.field).toBe('marksTotal')
     }
   })
+  it('marks an update as a popup only when asked', async () => {
+    const plain = (await create('updates', { title: 'Plain' }, false)).body
+    const popup = (await create('updates', { title: 'Popup', popup: true }, false)).body
+    expect([plain.data.popup, popup.data.popup]).toEqual([false, true])
+  })
   it('handles the blog: web address, clean HTML, drafts and reading time', async () => {
     const body = '<p onclick="x()">Hello</p><script>alert(1)</script><a href="javascript:alert(1)">bad</a>'
     const first = (await create('posts', { title: 'My First Post!', body })).body
