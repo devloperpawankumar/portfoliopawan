@@ -5,6 +5,7 @@ import SocialLinks from '../components/layout/SocialLinks';
 import { asset } from '../config';
 import { useContent } from '../content/useContent';
 import type { Section } from '../content/types';
+import { track } from '../lib/track';
 
 const Hero = ({ section }: { section: Section }) => {
   const { settings: s } = useContent();
@@ -26,7 +27,7 @@ const Hero = ({ section }: { section: Section }) => {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             {s.resumeFile && (
-              <a href={asset(s.resumeFile)} download target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <a href={asset(s.resumeFile)} onClick={() => track('cv')} download target="_blank" rel="noopener noreferrer" className="btn-primary">
                 <Download className="h-4 w-4" /> Download CV
               </a>
             )}

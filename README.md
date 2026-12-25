@@ -12,6 +12,12 @@
 
 If the backend address changes, update it in `frontend/vercel.json`, `frontend/seo.js` and `frontend/.env.production`.
 
+## Analytics
+
+**Admin → Analytics** shows daily, weekly, monthly and yearly visits. It counts from the day it is deployed.
+Days follow Pakistan time; set `ANALYTICS_TIMEZONE` on the backend to change that.
+Browsers that have signed in to the admin are not counted.
+
 ## Run locally
 
 ```

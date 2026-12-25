@@ -1,5 +1,6 @@
 // Signed-in routes. app.js applies the session and CSRF checks before these run.
 const express = require('express')
+const { report } = require('./analytics')
 const schema = require('./schema')
 const media = require('./media')
 const { cleanFields, slugify, ValidationError } = require('./validate')
@@ -196,6 +197,10 @@ function adminRoutes({ store, auth }) {
       }
     }
   }
+
+  admin.get('/analytics', async (req, res) => {
+    res.json(await report(store, { period: String(req.query.period || ''), at: String(req.query.at || '') }))
+  })
 
   admin.get('/media', async (req, res) => {
     res.json(await store.listMedia({ q: String(req.query.q || '').slice(0, 100), page: page(req.query.page), limit: 24 }))

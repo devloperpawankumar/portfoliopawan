@@ -189,6 +189,36 @@ describe('contact form and inbox', () => {
   })
 })
 
+describe('analytics', () => {
+  const browser = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/130.0 Safari/537.36'
+  const track = (body, agent = browser) => request(app).post('/api/track').set('User-Agent', agent).send(body)
+
+  it('counts real visits, not bots, and reports them by period', async () => {
+    expect((await track({ kind: 'view', path: '/', source: 'www.linkedin.com' })).status).toBe(204)
+    await track({ kind: 'view', path: '/projects?x=1' })
+    await track({ kind: 'view', path: '/wp-admin' })
+    await track({ kind: 'cv', path: '/' })
+    await track({ kind: 'view', path: '/' }, 'Googlebot/2.1')
+    await track({ kind: 'nonsense', path: '/' })
+
+    for (const period of ['day', 'week', 'month', 'year']) {
+      const { body } = await as('get', `/api/admin/analytics?period=${period}`)
+      expect(body.totals).toMatchObject({ views: 3, visitors: 1, cv: 1 })
+      expect(body.series.at(-1)).toMatchObject({ start: body.selected.start, views: 3 })
+      expect(body.previous.views).toBe(0)
+      expect(body.sources).toEqual([{ name: 'LinkedIn', count: 1 }])
+      expect(body.pages.map((p) => p.name).sort()).toEqual(['(not found)', '/', '/projects'])
+      expect(body.devices).toEqual([{ name: 'Computer', count: 3 }])
+    }
+    const raw = await mongoose.connection.db.collection('visits').find().toArray()
+    expect(JSON.stringify(raw)).not.toMatch(/127\.0\.0\.1|Mozilla/)
+  })
+  it('shows reports only to the admin and tolerates odd input', async () => {
+    expect((await request(app).get('/api/admin/analytics')).status).toBe(401)
+    expect((await as('get', '/api/admin/analytics?period=__proto__&at=zzz')).body.period).toBe('day')
+  })
+})
+
 describe('account', () => {
   it('changes the password and signs out for real', async () => {
     const short = await as('post', '/api/admin/password').send({ current: ADMIN.password, next: 'short' })

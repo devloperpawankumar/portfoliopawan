@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { ExternalLink, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../lib/theme';
+import { OWNER_KEY } from '../lib/track';
 import Account from './Account';
+import Analytics from './Analytics';
 import { api, errorText, onSignedOut, setCsrf, type Schema } from './api';
 import ItemsView from './ItemsView';
 import MediaLibrary from './MediaLibrary';
@@ -75,7 +77,7 @@ function Dashboard({ session, onSignOut }: { session: Session; onSignOut: () => 
 
   const collections = Object.entries(schema.collections);
   const groups = [
-    { title: '', items: [{ key: 'overview', label: 'Overview' }, { key: 'messages', label: 'Messages' }] },
+    { title: '', items: [{ key: 'overview', label: 'Overview' }, { key: 'analytics', label: 'Analytics' }, { key: 'messages', label: 'Messages' }] },
     ...[...new Set(collections.map(([, c]) => c.group))].map((group) => ({
       title: group, items: collections.filter(([, c]) => c.group === group).map(([key, c]) => ({ key, label: c.label })),
     })),
@@ -117,6 +119,7 @@ function Dashboard({ session, onSignOut }: { session: Session; onSignOut: () => 
         <div className="mx-auto max-w-5xl">
           <h1 className="mb-6 text-2xl font-semibold">{label ?? 'Not found'}</h1>
           {view === 'overview' ? <Overview schema={schema} />
+            : view === 'analytics' ? <Analytics />
             : view === 'messages' ? <MessagesView />
             : view === 'media' ? <MediaLibrary />
             : view === 'settings' ? <SettingsView groups={schema.settings} />
@@ -136,6 +139,7 @@ function Admin() {
 
   const signedIn = (next: Session | null) => {
     setCsrf(next?.csrf ?? '');
+    if (next && localStorage.getItem(OWNER_KEY) === null) localStorage.setItem(OWNER_KEY, '1');
     setSession(next);
   };
 

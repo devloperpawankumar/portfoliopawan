@@ -68,6 +68,13 @@ const Hit = model('Hit', new Schema({
   expiresAt: { type: Date, expires: 0 },
 }))
 
+const visitSchema = new Schema(
+  { day: String, kind: String, path: String, visitor: String, source: String, device: String },
+  { versionKey: false },
+)
+visitSchema.index({ day: 1, kind: 1 })
+const Visit = model('Visit', visitSchema)
+
 const byOrder = { order: 1, createdAt: 1 }
 const isId = (id) => mongoose.isValidObjectId(id)
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -120,6 +127,31 @@ const store = {
       updateOne: { filter: { _id: id, type }, update: { order } },
     }))
     if (ops.length) await Item.bulkWrite(ops)
+  },
+
+  async addVisit(visit) {
+    await Visit.create(visit)
+  },
+  // Page views and visitors per day and kind.
+  async visitsByDay(from, to) {
+    const rows = await Visit.aggregate([
+      { $match: { day: { $gte: from, $lte: to } } },
+      { $group: { _id: { day: '$day', kind: '$kind', visitor: '$visitor' }, n: { $sum: 1 } } },
+      { $group: { _id: { day: '$_id.day', kind: '$_id.kind' }, count: { $sum: '$n' }, visitors: { $sum: 1 } } },
+    ])
+    return rows.map(({ _id, count, visitors }) => ({ ..._id, count, visitors }))
+  },
+  async visitsBy(field, from, to) {
+    const rows = await Visit.aggregate([
+      { $match: { day: { $gte: from, $lte: to }, kind: 'view', [field]: { $nin: [null, ''] } } },
+      { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 10 },
+    ])
+    return rows.map((r) => ({ name: r._id, count: r.count }))
+  },
+  async firstVisitDay() {
+    return (await Visit.findOne({}, { day: 1 }).sort({ day: 1 }).lean())?.day ?? ''
   },
 
   async addMessage(message) {

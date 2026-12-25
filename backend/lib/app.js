@@ -4,6 +4,7 @@ const cookieParser = require('cookie-parser')
 const { publicContent, publicPost, pageMeta, sitemap } = require('./content')
 const { createAuth } = require('./auth')
 const adminRoutes = require('./admin')
+const { visitFrom, dayOf } = require('./analytics')
 const { ValidationError } = require('./validate')
 
 const DEFAULT_ORIGINS = 'https://pawanportfolio-plum.vercel.app,http://localhost:5173'
@@ -82,6 +83,12 @@ function createApp({ store, sendMail }) {
     res.send(file.data)
   })
 
+  app.post('/api/track', db, limit('track', 120, 60 * 1000), async (req, res) => {
+    const visit = visitFrom(req)
+    if (visit) await store.addVisit(visit)
+    res.sendStatus(204)
+  })
+
   app.post('/send-email', async (req, res) => {
     const body = req.body || {}
     // A hidden field that people never see; only bots fill it in.
@@ -104,6 +111,8 @@ function createApp({ store, sendMail }) {
       notify = (await store.getSettings()).notifyEmail
       await store.addMessage(message)
       saved = true
+      // Counted separately, so reports stay right after a message is deleted.
+      await store.addVisit({ day: dayOf(), kind: 'message' })
     } catch (err) {
       console.error('Could not save message:', err.message)
     }

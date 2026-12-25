@@ -7,6 +7,7 @@ import SocialLinks from './SocialLinks';
 import { asset } from '../../config';
 import { useContent } from '../../content/useContent';
 import { useTheme } from '../../lib/theme';
+import { track } from '../../lib/track';
 
 function Brand() {
   const { brand, logo, heroName } = useContent().settings;
@@ -47,6 +48,8 @@ const Layout = () => {
 
   const { pathname, key } = useLocation();
   useEffect(() => { setOpen(false); }, [key]);
+  // Jumping between sections of a page is not another view.
+  useEffect(() => { track('view', pathname); }, [pathname]);
 
   useEffect(() => {
     if (s.favicon) document.querySelector('link[rel="icon"]')?.setAttribute('href', asset(s.favicon));
