@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /admin
+Sitemap: https://pawanportfolio-plum.vercel.app/sitemap.xml

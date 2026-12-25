@@ -1,82 +1,106 @@
-import { useState } from 'react';
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { ArrowDown, ArrowUp, ImageIcon, Plus, Trash2, X } from 'lucide-react';
 import { asset } from '../config';
-import { errorText, upload, type Field, type Values } from './api';
+import MediaLibrary from './MediaLibrary';
+import { Modal, Skeleton } from './ui';
+import type { Field, Item, Values } from './api';
 
-export const input = 'w-full bg-slate-900 border border-white/15 rounded-lg px-3 py-2 text-white placeholder-slate-500 focus:border-accent focus:outline-none';
+const RichText = lazy(() => import('./RichText'));
 
-interface Props { field: Field; value: unknown; onChange: (value: unknown) => void }
+export type Refs = Record<string, Item[]>;
+interface Props { field: Field; value: unknown; onChange: (value: unknown) => void; refs: Refs }
+
+const move = <T,>(list: T[], from: number, to: number) => {
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+};
 
 function FileField({ field, value, onChange }: Props) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [picking, setPicking] = useState(false);
   const url = String(value ?? '');
-
-  const pick = async (file?: File) => {
-    if (!file) return;
-    setBusy(true);
-    setError('');
-    try {
-      onChange(await upload(file));
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const isImage = field.type === 'image';
 
   return (
-    <div>
-      <div className="flex gap-2 items-center">
-        {field.type === 'image' && url && <img src={asset(url)} alt="" className="w-10 h-10 rounded object-cover shrink-0" />}
-        <input className={input} value={url} placeholder="Upload a file or paste a link" onChange={(e) => onChange(e.target.value)} />
-        <label className="shrink-0 cursor-pointer bg-white/10 hover:bg-white/20 rounded-lg px-3 py-2 flex items-center gap-2 text-sm">
-          <Upload className="w-4 h-4" /> {busy ? 'Uploading...' : 'Upload'}
-          <input
-            type="file"
-            className="sr-only"
-            disabled={busy}
-            accept={field.type === 'image' ? 'image/jpeg,image/png,image/webp,image/gif' : 'application/pdf'}
-            onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }}
-          />
-        </label>
-      </div>
-      {error && <p className="text-red-400 text-sm mt-1">{error}</p>}
+    <div className="flex flex-wrap items-center gap-2">
+      {isImage && url && <img src={asset(url)} alt="" className="h-11 w-11 rounded-lg border border-line object-cover" />}
+      <input className="field min-w-0 flex-1" value={url} aria-label={field.label} placeholder="Choose a file or paste a link" onChange={(e) => onChange(e.target.value)} />
+      <button type="button" className="btn-secondary" onClick={() => setPicking(true)}><ImageIcon className="h-4 w-4" /> Choose</button>
+      {url && !isImage && <a href={asset(url)} target="_blank" rel="noopener noreferrer" className="text-link text-sm">Preview</a>}
+      {url && <button type="button" aria-label="Remove file" className="p-2 text-muted hover:text-red-600" onClick={() => onChange('')}><X className="h-4 w-4" /></button>}
+      {picking && (
+        <Modal title={field.label} wide onClose={() => setPicking(false)}>
+          <MediaLibrary accept={isImage ? 'image' : 'pdf'} onPick={(file) => { onChange(file.url); setPicking(false); }} />
+        </Modal>
+      )}
     </div>
   );
 }
 
-function Repeater({ field, value, onChange }: Props) {
+// Add one at a time; arrows change the order.
+function TagList({ field, value, onChange }: Props) {
+  const [text, setText] = useState('');
+  const items = (value as string[] | undefined) ?? [];
+  const add = () => {
+    const added = text.split(',').map((t) => t.trim()).filter((t) => t && !items.includes(t));
+    if (added.length) onChange([...items, ...added]);
+    setText('');
+  };
+
+  return (
+    <div>
+      <ul className="mb-2 flex flex-wrap gap-2">
+        {items.map((item, i) => (
+          <li key={item} className="flex items-center gap-1 rounded-lg border border-line bg-bg py-1 pl-3 pr-1 text-sm">
+            {item}
+            <button type="button" aria-label={`Move ${item} earlier`} disabled={i === 0} className="p-1 text-muted disabled:opacity-30" onClick={() => onChange(move(items, i, i - 1))}><ArrowUp className="h-3 w-3 -rotate-90" /></button>
+            <button type="button" aria-label={`Move ${item} later`} disabled={i === items.length - 1} className="p-1 text-muted disabled:opacity-30" onClick={() => onChange(move(items, i, i + 1))}><ArrowDown className="h-3 w-3 -rotate-90" /></button>
+            <button type="button" aria-label={`Remove ${item}`} className="p-1 text-muted hover:text-red-600" onClick={() => onChange(items.filter((t) => t !== item))}><X className="h-3 w-3" /></button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2">
+        <input className="field" value={text} aria-label={`Add to ${field.label}`} placeholder="Type and press Enter" onChange={(e) => setText(e.target.value)} onBlur={add}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+        <button type="button" className="btn-secondary" onClick={add}>Add</button>
+      </div>
+    </div>
+  );
+}
+
+function Repeater({ field, value, onChange, refs }: Props) {
   const rows = (value as Values[] | undefined) ?? [];
   return (
     <div className="space-y-2">
       {rows.map((row, i) => (
-        <div key={i} className="flex gap-2 items-start border border-white/10 rounded-lg p-3">
-          <div className="flex-1">
-            <Form fields={field.fields!} values={row} onChange={(next) => onChange(rows.map((r, j) => (j === i ? next : r)))} />
+        <div key={i} className="flex items-start gap-2 rounded-lg border border-line p-3">
+          <div className="min-w-0 flex-1">
+            <Form fields={field.fields!} values={row} refs={refs} onChange={(next) => onChange(rows.map((r, j) => (j === i ? next : r)))} />
           </div>
-          <button type="button" aria-label="Remove" onClick={() => onChange(rows.filter((_, j) => j !== i))} className="p-2 text-red-400 hover:bg-white/10 rounded">
-            <Trash2 className="w-4 h-4" />
-          </button>
+          <div className="flex flex-col">
+            <button type="button" aria-label="Move up" disabled={i === 0} className="p-1.5 text-muted disabled:opacity-30" onClick={() => onChange(move(rows, i, i - 1))}><ArrowUp className="h-4 w-4" /></button>
+            <button type="button" aria-label="Move down" disabled={i === rows.length - 1} className="p-1.5 text-muted disabled:opacity-30" onClick={() => onChange(move(rows, i, i + 1))}><ArrowDown className="h-4 w-4" /></button>
+            <button type="button" aria-label="Remove" className="p-1.5 text-red-600" onClick={() => onChange(rows.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>
+          </div>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...rows, {}])} className="flex items-center gap-1 text-sm text-purple-300 hover:text-white">
-        <Plus className="w-4 h-4" /> Add
-      </button>
+      <button type="button" onClick={() => onChange([...rows, {}])} className="text-link inline-flex items-center gap-1 text-sm"><Plus className="h-4 w-4" /> Add</button>
     </div>
   );
 }
 
 function Control(props: Props) {
-  const { field, value, onChange } = props;
-  const text = Array.isArray(value) ? value.join(', ') : String(value ?? '');
-  const common = { className: input, required: field.required };
+  const { field, value, onChange, refs } = props;
+  const text = Array.isArray(value) ? value.join('\n') : String(value ?? '');
+  const common = { className: 'field', required: field.required };
+  const nameOf = (item: Item) => String(item.data.title ?? item.id);
 
   switch (field.type) {
     case 'textarea':
-      return <textarea {...common} rows={4} value={text} onChange={(e) => onChange(e.target.value)} />;
+    case 'lines':
+      return <textarea {...common} rows={field.type === 'lines' ? 5 : 4} value={text} onChange={(e) => onChange(field.type === 'lines' ? e.target.value.split('\n') : e.target.value)} />;
     case 'boolean':
-      return <input type="checkbox" className="w-5 h-5 accent-purple-500" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />;
+      return <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--accent))]" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} />;
     case 'select':
       return (
         <select {...common} value={text} onChange={(e) => onChange(e.target.value)}>
@@ -84,35 +108,63 @@ function Control(props: Props) {
           {field.options!.map((option) => <option key={option}>{option}</option>)}
         </select>
       );
+    case 'ref':
+      return (
+        <select {...common} value={text} onChange={(e) => onChange(e.target.value)}>
+          <option value="">None</option>
+          {(refs[field.ref!] ?? []).map((item) => <option key={item.id} value={item.id}>{nameOf(item)}</option>)}
+        </select>
+      );
+    case 'refs': {
+      const chosen = (value as string[] | undefined) ?? [];
+      const all = refs[field.ref!] ?? [];
+      if (!all.length) return <p className="text-sm text-muted">Nothing to choose yet. Create entries under "Blog tags" first.</p>;
+      return (
+        <div className="flex flex-wrap gap-2">
+          {all.map((item) => (
+            <label key={item.id} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm ${chosen.includes(item.id) ? 'border-accent bg-accent/10' : 'border-line'}`}>
+              <input type="checkbox" className="sr-only" checked={chosen.includes(item.id)}
+                onChange={(e) => onChange(e.target.checked ? [...chosen, item.id] : chosen.filter((id) => id !== item.id))} />
+              {nameOf(item)}
+            </label>
+          ))}
+        </div>
+      );
+    }
     case 'color':
-      return <input type="color" className="h-10 w-20 bg-transparent" value={text || '#000000'} onChange={(e) => onChange(e.target.value)} />;
+      return <input type="color" className="h-10 w-20 rounded border border-line bg-bg" value={text || '#1d4ed8'} onChange={(e) => onChange(e.target.value)} />;
+    case 'list':
+      return <TagList {...props} />;
     case 'image':
     case 'file':
       return <FileField {...props} />;
     case 'repeater':
       return <Repeater {...props} />;
+    case 'richtext':
+      return <Suspense fallback={<Skeleton rows={3} />}><RichText value={text} onChange={onChange} /></Suspense>;
     default:
       return (
-        <input
-          {...common}
-          type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
-          value={text}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <input {...common} type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
+          value={text} onChange={(e) => onChange(e.target.value)} />
       );
   }
 }
 
-export function Form({ fields, values, onChange }: { fields: Field[]; values: Values; onChange: (values: Values) => void }) {
+// Controls made of several buttons must not sit inside a <label>.
+const COMPOUND = ['repeater', 'image', 'file', 'list', 'refs', 'richtext'];
+
+export function Form({ fields, values, onChange, refs, errorField }: {
+  fields: Field[]; values: Values; onChange: (values: Values) => void; refs: Refs; errorField?: string;
+}) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {fields.map((field) => {
-        // A repeater has its own buttons, so it must not sit inside a <label>.
-        const Wrapper = ['repeater', 'image', 'file'].includes(field.type) ? 'div' : 'label';
+        const Wrapper = COMPOUND.includes(field.type) ? 'div' : 'label';
+        const invalid = errorField === field.name;
         return (
-          <Wrapper key={field.name} className="block">
-            <span className="block text-sm text-slate-300 mb-1">{field.label}{field.required && ' *'}</span>
-            <Control field={field} value={values[field.name]} onChange={(v) => onChange({ ...values, [field.name]: v })} />
+          <Wrapper key={field.name} className={`block ${invalid ? 'rounded-lg outline outline-2 outline-offset-4 outline-red-600' : ''}`} data-field={field.name}>
+            <span className="mb-1.5 block text-sm font-medium">{field.label}{field.required && <span className="text-red-600"> *</span>}</span>
+            <Control field={field} value={values[field.name]} refs={refs} onChange={(v) => onChange({ ...values, [field.name]: v })} />
           </Wrapper>
         );
       })}

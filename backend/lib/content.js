@@ -8,6 +8,14 @@ const readingMinutes = (html) =>
 
 const today = () => new Date().toISOString().slice(0, 10)
 
+// Older entries may predate a field, so every declared field is always sent.
+const EMPTY = { boolean: false, number: null, list: [], lines: [], refs: [], repeater: [] }
+const complete = (fields, data) => ({
+  ...Object.fromEntries(fields.map((f) => [f.name, EMPTY[f.type] !== undefined ? EMPTY[f.type] : ''])),
+  ...data,
+})
+const settingFields = schema.settings.flatMap((g) => g.fields)
+
 // An article dated in the future stays hidden until that day.
 const isLive = (item) => item.published && !(item.type === 'posts' && item.data.publishedAt > today())
 
@@ -19,11 +27,13 @@ async function publicContent(store) {
   const [settings, items, mediaAlt] = await Promise.all([store.getSettings(), store.listItems(), store.mediaAlts()])
   const collections = Object.fromEntries(Object.keys(schema.collections).map((key) => [key, []]))
   for (const item of items.filter(isLive)) {
-    const entry = { id: item.id, ...item.data }
-    collections[item.type]?.push(item.type === 'posts' ? summarisePost(entry) : entry)
+    const definition = schema.collections[item.type]
+    if (!definition) continue // kept from an earlier version
+    const entry = { id: item.id, ...complete(definition.fields, item.data) }
+    collections[item.type].push(item.type === 'posts' ? summarisePost(entry) : entry)
   }
   collections.posts.sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))
-  const visible = Object.fromEntries(Object.entries(settings).filter(([key]) => !PRIVATE_SETTINGS.includes(key)))
+  const visible = Object.fromEntries(Object.entries(complete(settingFields, settings)).filter(([key]) => !PRIVATE_SETTINGS.includes(key)))
   return { settings: visible, collections, mediaAlt }
 }
 

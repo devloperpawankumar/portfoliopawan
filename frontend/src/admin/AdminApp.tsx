@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, LogOut } from 'lucide-react';
-import { api, errorText, getToken, onSignedOut, setToken, type Schema } from './api';
-import { input } from './Fields';
+import { ExternalLink, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useTheme } from '../lib/theme';
+import Account from './Account';
+import { api, errorText, onSignedOut, setCsrf, type Schema } from './api';
 import ItemsView from './ItemsView';
+import MediaLibrary from './MediaLibrary';
 import MessagesView from './MessagesView';
+import Overview from './Overview';
 import SettingsView from './SettingsView';
+import { Skeleton, UiProvider, useUi } from './ui';
 
-function Login({ onSignedIn }: { onSignedIn: () => void }) {
+interface Session { email: string; csrf: string }
+
+function Login({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,8 +24,7 @@ function Login({ onSignedIn }: { onSignedIn: () => void }) {
     setBusy(true);
     setError('');
     try {
-      setToken((await api.post('/login', { email, password })).data.token);
-      onSignedIn();
+      onSignedIn((await api.post('/login', { email, password })).data);
     } catch (err) {
       setError(errorText(err));
       setBusy(false);
@@ -26,75 +32,140 @@ function Login({ onSignedIn }: { onSignedIn: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm bg-white/5 border border-white/10 rounded-2xl p-8 space-y-4">
-        <h1 className="text-2xl font-bold">Portfolio admin</h1>
-        <input className={input} type="email" placeholder="Email" aria-label="Email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input className={input} type="password" placeholder="Password" aria-label="Password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        {error && <p role="alert" className="text-red-400 text-sm">{error}</p>}
-        <button disabled={busy} className="w-full bg-gradient-to-r from-accent to-accent2 rounded-lg py-2 font-medium disabled:opacity-50">
-          {busy ? 'Signing in...' : 'Sign in'}
-        </button>
+    <main className="flex min-h-screen items-center justify-center p-4">
+      <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-8">
+        <div>
+          <p className="eyebrow mb-1">Portfolio</p>
+          <h1 className="text-2xl font-semibold">Admin sign in</h1>
+        </div>
+        <label className="block text-sm font-medium">Email
+          <input className="field mt-1.5 font-normal" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="block text-sm font-medium">Password
+          <input className="field mt-1.5 font-normal" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <button disabled={busy} className="btn-primary w-full">{busy ? 'Signing in...' : 'Sign in'}</button>
       </form>
-    </div>
+    </main>
   );
 }
 
-function Dashboard({ onSignOut }: { onSignOut: () => void }) {
+function Dashboard({ session, onSignOut }: { session: Session; onSignOut: () => void }) {
+  const { toast, confirm, dirty } = useUi();
+  const { dark, toggle } = useTheme();
   const [schema, setSchema] = useState<Schema | null>(null);
-  const [error, setError] = useState('');
-  const [view, setView] = useState('updates');
+  const [open, setOpen] = useState(false);
+  const view = useLocation().pathname.split('/')[2] || 'overview';
+  const navigate = useNavigate();
 
   useEffect(() => {
-    api.get('/schema').then((r) => setSchema(r.data), (err) => setError(errorText(err)));
-  }, []);
+    api.get('/schema').then((r) => setSchema(r.data), (err) => toast(errorText(err), true));
+  }, [toast]);
 
-  if (!schema) {
-    return <div className="min-h-screen bg-slate-950 text-white p-8">{error || 'Loading...'}</div>;
-  }
+  const go = async (key: string) => {
+    if (dirty.current && !(await confirm('Leave without saving?', undefined, 'Leave'))) return;
+    dirty.current = false;
+    setOpen(false);
+    navigate(`/admin/${key}`);
+    window.scrollTo(0, 0);
+  };
 
-  const menu = [
-    ...Object.entries(schema.collections).map(([key, c]) => ({ key, label: c.label })),
-    { key: 'settings', label: 'Site settings' },
-    { key: 'messages', label: 'Messages' },
+  if (!schema) return <div className="mx-auto max-w-3xl p-8"><Skeleton rows={6} /></div>;
+
+  const collections = Object.entries(schema.collections);
+  const groups = [
+    { title: '', items: [{ key: 'overview', label: 'Overview' }, { key: 'messages', label: 'Messages' }] },
+    ...[...new Set(collections.map(([, c]) => c.group))].map((group) => ({
+      title: group, items: collections.filter(([, c]) => c.group === group).map(([key, c]) => ({ key, label: c.label })),
+    })),
+    { title: 'Site', items: [{ key: 'media', label: 'Media library' }, { key: 'settings', label: 'Settings' }, { key: 'account', label: 'Account' }] },
   ];
+  const label = groups.flatMap((g) => g.items).find((i) => i.key === view)?.label;
+
+  const side = 'flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm';
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white md:flex">
-      <aside className="md:w-60 md:min-h-screen border-b md:border-b-0 md:border-r border-white/10 p-4">
-        <p className="font-bold text-lg mb-4">Portfolio admin</p>
-        <nav className="flex md:flex-col flex-wrap gap-1">
-          {menu.map((m) => (
-            <button key={m.key} onClick={() => setView(m.key)} className={`text-left rounded-lg px-3 py-2 text-sm ${view === m.key ? 'bg-accent/25' : 'hover:bg-white/10'}`}>
-              {m.label}
-            </button>
+    <div className="min-h-screen md:flex">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
+        <p className="font-display font-semibold">Admin</p>
+        <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="p-1">{open ? <X /> : <Menu />}</button>
+      </header>
+      <aside className={`${open ? 'block' : 'hidden'} border-r border-line bg-surface md:sticky md:top-0 md:block md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto`}>
+        <p className="hidden px-6 pt-5 font-display text-lg font-semibold md:block">Portfolio admin</p>
+        <nav aria-label="Admin" className="space-y-4 p-3">
+          {groups.map((group) => (
+            <div key={group.title}>
+              {group.title && <p className="px-3 pb-1 font-mono text-[11px] uppercase tracking-widest text-muted">{group.title}</p>}
+              {group.items.map((item) => (
+                <button key={item.key} onClick={() => go(item.key)} aria-current={view === item.key ? 'page' : undefined}
+                  className={`${side} ${view === item.key ? 'bg-accent/10 font-medium text-accent' : 'hover:bg-line/50'}`}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
           ))}
-          <a href="/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10">
-            <ExternalLink className="w-4 h-4" /> View site
-          </a>
-          <button onClick={onSignOut} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/10">
-            <LogOut className="w-4 h-4" /> Sign out
-          </button>
+          <div className="border-t border-line pt-3">
+            <a href="/" target="_blank" rel="noopener noreferrer" className={`${side} hover:bg-line/50`}><ExternalLink className="h-4 w-4" /> View site</a>
+            <button onClick={toggle} className={`${side} hover:bg-line/50`}>{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} {dark ? 'Light' : 'Dark'} theme</button>
+            <button onClick={onSignOut} className={`${side} hover:bg-line/50`}><LogOut className="h-4 w-4" /> Sign out</button>
+          </div>
         </nav>
       </aside>
-      <main className="flex-1 p-4 md:p-8 max-w-3xl">
-        <h1 className="text-2xl font-bold mb-6">{menu.find((m) => m.key === view)?.label}</h1>
-        {view === 'settings' ? <SettingsView groups={schema.settings} />
-          : view === 'messages' ? <MessagesView />
-          : <ItemsView key={view} type={view} collection={schema.collections[view]} />}
+
+      <main className="min-w-0 flex-1 p-4 sm:p-8">
+        <div className="mx-auto max-w-5xl">
+          <h1 className="mb-6 text-2xl font-semibold">{label ?? 'Not found'}</h1>
+          {view === 'overview' ? <Overview schema={schema} />
+            : view === 'messages' ? <MessagesView />
+            : view === 'media' ? <MediaLibrary />
+            : view === 'settings' ? <SettingsView groups={schema.settings} />
+            : view === 'account' ? <Account email={session.email} />
+            : schema.collections[view] ? <ItemsView key={view} type={view} collection={schema.collections[view]} />
+            : <p className="text-muted">That page does not exist.</p>}
+        </div>
       </main>
     </div>
   );
 }
 
-export default function AdminApp() {
-  const [signedIn, setSignedIn] = useState(() => Boolean(getToken()));
+function Admin() {
+  // undefined while checking, null when signed out.
+  const [session, setSession] = useState<Session | null>();
+  const { toast } = useUi();
+
+  const signedIn = (next: Session | null) => {
+    setCsrf(next?.csrf ?? '');
+    setSession(next);
+  };
 
   useEffect(() => {
     document.title = 'Portfolio admin';
-    return onSignedOut(() => setSignedIn(false));
-  }, []);
+    api.get('/me').then((r) => signedIn(r.data), (err) => {
+      if (err.response?.status !== 401) toast(errorText(err), true);
+      signedIn(null);
+    });
+    return onSignedOut(() => signedIn(null));
+  }, [toast]);
 
-  if (!signedIn) return <Login onSignedIn={() => setSignedIn(true)} />;
-  return <Dashboard onSignOut={() => { setToken(null); setSignedIn(false); }} />;
+  if (session === undefined) return <div className="mx-auto max-w-sm p-8"><Skeleton /></div>;
+  if (!session) return <Login onSignedIn={signedIn} />;
+
+  const signOut = async () => {
+    try {
+      await api.post('/logout');
+      signedIn(null);
+    } catch (err) {
+      toast(errorText(err), true);
+    }
+  };
+  return <Dashboard session={session} onSignOut={signOut} />;
+}
+
+export default function AdminApp() {
+  return (
+    <UiProvider>
+      <Admin />
+    </UiProvider>
+  );
 }

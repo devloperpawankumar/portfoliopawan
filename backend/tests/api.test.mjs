@@ -74,6 +74,12 @@ describe('content', () => {
     expect(body.collections.experience.map((e) => e.company)).not.toContain('Freelancing')
     expect(body.settings.notifyEmail).toBeUndefined()
   })
+  it('sends every declared field, also for migrated entries', async () => {
+    const { collections } = (await request(app).get('/api/content')).body
+    for (const job of collections.experience) {
+      expect(Array.isArray(job.highlights) && Array.isArray(job.tech)).toBe(true)
+    }
+  })
   it('does not change anything when migrated again', async () => {
     const changes = []
     await migrate(store, { log: (line) => changes.push(line) })

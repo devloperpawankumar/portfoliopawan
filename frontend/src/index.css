@@ -1,76 +1,62 @@
-:root {
-  --accent: 168 85 247;
-  --accent2: 20 184 166;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  :root {
+    --bg: 250 249 247;
+    --surface: 255 255 255;
+    --line: 228 225 219;
+    --fg: 24 24 27;
+    --muted: 87 86 94;
+    --accent: 29 78 216;
+    --on-accent: 255 255 255;
+    color-scheme: light;
+  }
+  .dark {
+    --bg: 13 14 17;
+    --surface: 21 23 27;
+    --line: 42 45 52;
+    --fg: 237 238 240;
+    --muted: 164 168 178;
+    --accent: 138 180 255;
+    --on-accent: 13 14 17;
+    color-scheme: dark;
+  }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-bg text-fg font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-accent; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 }
 
-body {
-  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
-}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .card { @apply rounded-xl border border-line bg-surface shadow-soft; }
+  .card-hover { @apply transition duration-300 hover:-translate-y-0.5 hover:shadow-lift hover:border-accent/40; }
+  .eyebrow { @apply font-mono text-xs uppercase tracking-[0.18em] text-accent; }
+  .chip { @apply inline-flex items-center rounded-md border border-line px-2 py-0.5 font-mono text-xs text-muted; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition disabled:opacity-50; }
+  .btn-primary { @apply btn bg-accent text-on-accent hover:opacity-90; }
+  .btn-secondary { @apply btn border border-line bg-surface text-fg hover:border-fg/40; }
+  .field { @apply w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-muted/70 focus:border-accent; }
+  .text-link { @apply text-accent underline-offset-4 hover:underline; }
 
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(100, 116, 139, 0.1);
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #8b5cf6, #14b8a6);
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #7c3aed, #0f766e);
-}
-
-/* Line clamp utility */
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Custom animations */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Glass morphism effect */
-.glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, #8b5cf6, #14b8a6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Focus states */
-input:focus,
-textarea:focus,
-button:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.5); /* Equivalent to Tailwind ring-2 + ring-purple-400 + opacity-50 */
+  /* Article text written in the editor */
+  .prose-body { @apply leading-7 text-fg/90; }
+  .prose-body > * + * { @apply mt-5; }
+  .prose-body h2 { @apply mt-10 text-2xl font-semibold text-fg; }
+  .prose-body h3 { @apply mt-8 text-xl font-semibold text-fg; }
+  .prose-body h4 { @apply mt-6 font-semibold text-fg; }
+  .prose-body a { @apply text-accent underline underline-offset-4; }
+  .prose-body ul { @apply list-disc pl-6; }
+  .prose-body ol { @apply list-decimal pl-6; }
+  .prose-body blockquote { @apply border-l-2 border-accent pl-4 italic text-muted; }
+  .prose-body code { @apply rounded bg-line/50 px-1.5 py-0.5 font-mono text-sm; }
+  .prose-body pre { @apply overflow-x-auto rounded-xl border border-line bg-surface p-4; }
+  .prose-body pre code { @apply bg-transparent p-0; }
+  .prose-body img { @apply rounded-xl border border-line; }
 }

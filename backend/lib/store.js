@@ -161,6 +161,9 @@ const store = {
   async getMedia(id) {
     return isId(id) ? toMedia(await Media.findById(id, { data: 0 }).lean()) : null
   },
+  async getMediaPublicId(id) {
+    return isId(id) ? (await Media.findById(id, { publicId: 1 }).lean())?.publicId : ''
+  },
   async getMediaFile(id) {
     if (!isId(id)) return null
     const doc = await Media.findById(id)

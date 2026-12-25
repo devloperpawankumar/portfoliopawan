@@ -43,7 +43,7 @@ function adminRoutes({ store, auth }) {
 
     const issues = []
     const check = (ok, text, view) => { if (!ok) issues.push({ text, view }) }
-    check(settings.heroImage, 'No profile photo yet', 'settings')
+    check(settings.heroImage || settings.aboutImage, 'No profile photo yet', 'settings')
     check(settings.resumeFile, 'No resume uploaded', 'settings')
     check(settings.siteDescription, 'No website description for search engines', 'settings')
     check((settings.socialLinks || []).some((l) => l.platform === 'GitHub'), 'No GitHub link', 'settings')
@@ -179,6 +179,10 @@ function adminRoutes({ store, auth }) {
     return uses(settings) ? ['Site settings', ...found] : found
   }
 
+  // The copy on the image host. A failure here must not undo the change the admin made.
+  const discard = (publicId) =>
+    media.removeFile(publicId).catch((err) => console.error('Could not remove the stored file:', err.message))
+
   // Points every mention of a replaced file at its new address.
   async function relink(from, to) {
     const swap = (value) => JSON.parse(JSON.stringify(value).split(from).join(to))
@@ -204,11 +208,13 @@ function adminRoutes({ store, auth }) {
   admin.put('/media/:id/file', raw, async (req, res) => {
     const before = await store.getMedia(req.params.id)
     if (!before) return res.sendStatus(404)
+    const oldPublicId = await store.getMediaPublicId(before.id)
     const fields = await media.storeFile(fileFrom(req))
     // A new address, because browsers cache files for a long time.
     if (fields.data) fields.url = `/api/media/${before.id}?v=${Date.now()}`
     const after = await store.updateMedia(before.id, fields)
     await relink(before.url, after.url)
+    await discard(oldPublicId)
     log('replaced', 'media', after.filename)
     res.json(after)
   })
@@ -229,7 +235,9 @@ function adminRoutes({ store, auth }) {
     if (uses.length && req.query.force !== 'true') {
       return res.status(409).json({ message: 'This file is in use.', uses })
     }
+    const publicId = await store.getMediaPublicId(file.id)
     await store.deleteMedia(file.id)
+    await discard(publicId)
     log('deleted', 'media', file.filename)
     res.sendStatus(204)
   })

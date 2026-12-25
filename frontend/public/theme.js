@@ -1,0 +1,6 @@
+// Applies the saved theme before the page is drawn, so it does not flash.
+(function () {
+  var saved = localStorage.getItem('theme');
+  var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.classList.toggle('dark', dark);
+})();
