@@ -244,7 +244,6 @@ const collections = {
     newOnTop: true,
     fields: [
       title(),
-      f('popup', 'Show as a popup to visitors (once each)', 'boolean'),
       f('date', 'Date', 'date'),
       f('tag', 'Tag (e.g. Launch, Award)'),
       f('body', 'Text', 'textarea'),
@@ -288,6 +287,14 @@ const collections = {
       f('url', 'Link (/#about, /projects, /blog, https://...)', 'url', { required: true }),
     ],
   },
+}
+
+// Anything with something to announce can greet visitors in a popup.
+const POPUP_TYPES = ['updates', 'current', 'projects', 'posts', 'experience', 'education', 'achievements', 'certifications', 'testimonials', 'blocks']
+for (const type of POPUP_TYPES) {
+  // Copied first, because some collections share one list of fields.
+  const [first, ...rest] = collections[type].fields
+  collections[type].fields = [first, f('popup', 'Show as a popup to visitors', 'boolean'), ...rest]
 }
 
 module.exports = { settings, collections, PLATFORMS }
