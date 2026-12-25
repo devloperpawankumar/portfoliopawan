@@ -18,5 +18,7 @@ export function injectMeta(html, meta) {
     // "<" is escaped so text can never close the script tag.
     meta.jsonLd ? `<script type="application/ld+json">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ].filter(Boolean).join('\n    ');
-  return html.replace(/<!-- seo:start -->[\s\S]*<!-- seo:end -->/, () => head);
+  return html.replace(/<!-- seo:start -->[\s\S]*<!-- seo:end -->/, () => `<!-- seo:start -->
+    ${head}
+    <!-- seo:end -->`);
 }
