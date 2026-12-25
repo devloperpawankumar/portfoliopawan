@@ -181,6 +181,8 @@ const collections = {
       f('startYear', 'Start year'),
       f('endYear', 'End year'),
       f('grade', 'Grade or honour'),
+      f('marksObtained', 'Marks or CGPA obtained', 'number'),
+      f('marksTotal', 'Out of', 'number', { percentOf: 'marksObtained' }),
       f('description', 'Description', 'textarea'),
       f('logo', 'Logo', 'image'),
     ],

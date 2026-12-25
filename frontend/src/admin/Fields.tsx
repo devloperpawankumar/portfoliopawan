@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { ArrowDown, ArrowUp, ImageIcon, Plus, Trash2, X } from 'lucide-react';
 import { asset } from '../config';
+import { percentage } from '../lib/format';
 import MediaLibrary from './MediaLibrary';
 import { Modal, Skeleton } from './ui';
 import type { Field, Item, Values } from './api';
@@ -145,6 +146,7 @@ function Control(props: Props) {
     default:
       return (
         <input {...common} type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
+          step={field.type === 'number' ? 'any' : undefined}
           value={text} onChange={(e) => onChange(e.target.value)} />
       );
   }
@@ -165,6 +167,9 @@ export function Form({ fields, values, onChange, refs, errorField }: {
           <Wrapper key={field.name} className={`block ${invalid ? 'rounded-lg outline outline-2 outline-offset-4 outline-red-600' : ''}`} data-field={field.name}>
             <span className="mb-1.5 block text-sm font-medium">{field.label}{field.required && <span className="text-red-600"> *</span>}</span>
             <Control field={field} value={values[field.name]} refs={refs} onChange={(v) => onChange({ ...values, [field.name]: v })} />
+            {field.percentOf && percentage(values[field.percentOf], values[field.name]) && (
+              <output className="mt-1.5 block text-sm text-muted">Percentage: <strong className="text-fg">{percentage(values[field.percentOf], values[field.name])}</strong></output>
+            )}
           </Wrapper>
         );
       })}

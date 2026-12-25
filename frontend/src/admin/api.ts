@@ -25,7 +25,7 @@ export const errorField = (err: unknown): string =>
   (axios.isAxiosError(err) && err.response?.data?.field) || '';
 
 export interface Field {
-  name: string; label: string; type: string; required?: boolean; options?: string[]; fields?: Field[]; ref?: string;
+  name: string; label: string; type: string; required?: boolean; options?: string[]; fields?: Field[]; ref?: string; percentOf?: string;
 }
 export interface Collection {
   label: string; group: string; help?: string; titleField: string; fields: Field[];

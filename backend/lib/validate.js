@@ -77,6 +77,18 @@ function cleanFields(fields, input = {}) {
       throw new ValidationError(`${field.label} is required`, field.name)
     }
   }
+  // A total is checked against the score it is for.
+  for (const field of fields.filter((f) => f.percentOf)) {
+    const score = out[field.percentOf]
+    const total = out[field.name]
+    if (score === null && total === null) continue
+    if (score === null || total === null) {
+      throw new ValidationError('Fill in both the obtained score and the total, or leave both empty', field.name)
+    }
+    if (total <= 0 || score < 0 || score > total) {
+      throw new ValidationError('The obtained score must be between 0 and the total', field.name)
+    }
+  }
   return out
 }
 

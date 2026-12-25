@@ -26,6 +26,7 @@ export interface Experience extends Base {
 export interface Skill extends Base { name: string; icon: string; items: string[] }
 export interface Education extends Base {
   degree: string; institution: string; startYear: string; endYear: string; grade: string; description: string; logo: string;
+  marksObtained: number | null; marksTotal: number | null;
 }
 export interface Credential extends Base {
   title: string; issuer: string; date: string; description: string; link: string; image: string;
