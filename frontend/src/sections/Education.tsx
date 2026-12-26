@@ -22,7 +22,7 @@ const Education = ({ section }: { section: SectionData }) => {
                 <p className="mt-2 text-sm">
                   {/* A total of 10 or less is a grade point average. */}
                   {Number(item.marksTotal) <= 10 ? 'CGPA' : 'Marks'} {item.marksObtained} / {item.marksTotal}
-                  <span className="text-muted"> · {percentage(item.marksObtained, item.marksTotal)}</span>
+                  {Number(item.marksTotal) > 10 && <span className="text-muted"> · {percentage(item.marksObtained, item.marksTotal)}</span>}
                 </p>
               )}
               {item.description && <p className="mt-2 whitespace-pre-line text-sm text-muted">{item.description}</p>}
