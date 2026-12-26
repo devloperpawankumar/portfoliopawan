@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Download, Menu, Moon, Sun, X } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import Img from '../ui/Img';
 import NewsPopup from '../ui/NewsPopup';
@@ -10,6 +10,7 @@ import { asset } from '../../config';
 import { useContent } from '../../content/useContent';
 import { useTheme } from '../../lib/theme';
 import { track } from '../../lib/track';
+import { useActiveSection } from '../../lib/useActiveSection';
 
 function Brand() {
   const { brand, logo, heroName } = useContent().settings;
@@ -57,14 +58,23 @@ const Layout = () => {
     if (s.favicon) document.querySelector('link[rel="icon"]')?.setAttribute('href', asset(s.favicon));
   }, [s.favicon]);
 
-  const current = (url: string) => url !== '/' && !url.includes('#') && pathname.startsWith(url);
-  const links = collections.navigation.map((item) => (
+  const active = useActiveSection(pathname === '/');
+  const current = (url: string) => (url.includes('#')
+    ? active !== '' && url === `/#${active}`
+    : url !== '/' && (pathname.startsWith(url) || (url === `/${active}`)));
+  // An empty blog is not worth a place in the menu; it appears with the first article.
+  const links = collections.navigation.filter((item) => item.url !== '/blog' || collections.posts.length > 0).map((item) => (
     <li key={item.id}>
-      <SmartLink url={item.url} className={`block py-2 text-sm transition hover:text-fg ${current(item.url) ? 'font-medium text-fg' : 'text-muted'}`}>
+      <SmartLink url={item.url} className={`block border-b-2 py-2 text-[15px] transition hover:text-fg lg:py-1 ${current(item.url) ? 'border-accent font-medium text-fg' : 'border-transparent text-fg/75'}`}>
         {item.label}
       </SmartLink>
     </li>
   ));
+  const cv = (className: string) => s.resumeFile && (
+    <a href={asset(s.resumeFile)} onClick={() => track('cv')} download target="_blank" rel="noopener noreferrer" className={className}>
+      <Download className="h-4 w-4" /> Download CV
+    </a>
+  );
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -75,16 +85,22 @@ const Layout = () => {
         <nav aria-label="Main" className="wrap flex h-16 items-center justify-between gap-4">
           <Brand />
           <div className="flex items-center gap-2">
-            <ul className="mr-3 hidden items-center gap-7 md:flex">{links}</ul>
+            <ul className="mr-3 hidden items-center gap-7 lg:flex">{links}</ul>
             <button onClick={toggle} className="rounded-lg p-2 text-muted hover:text-fg" aria-label={dark ? 'Use light theme' : 'Use dark theme'}>
               {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>
-            <button onClick={() => setOpen(!open)} className="rounded-lg p-2 md:hidden" aria-label="Menu" aria-expanded={open} aria-controls="mobile-menu">
+            {cv('btn-primary hidden px-3 py-1.5 sm:inline-flex')}
+            <button onClick={() => setOpen(!open)} className="rounded-lg p-2 lg:hidden" aria-label="Menu" aria-expanded={open} aria-controls="mobile-menu">
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </nav>
-        {open && <ul id="mobile-menu" className="wrap border-t border-line py-2 md:hidden">{links}</ul>}
+        {open && (
+          <div id="mobile-menu" className="wrap border-t border-line py-2 lg:hidden">
+            <ul>{links}</ul>
+            {cv('btn-primary my-2 sm:hidden')}
+          </div>
+        )}
       </header>
 
       <main id="main" className="flex-1">
