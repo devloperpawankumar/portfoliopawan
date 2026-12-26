@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Menu, MessageCircle, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import Img from '../ui/Img';
 import NewsPopup from '../ui/NewsPopup';
+import WhatsAppIcon from '../ui/WhatsAppIcon';
 import SmartLink from '../ui/SmartLink';
 import SocialLinks from './SocialLinks';
 import { asset } from '../../config';
@@ -109,9 +110,9 @@ const Layout = () => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          className="fixed bottom-5 right-5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#128c4a] text-white shadow-lift transition hover:scale-105"
+          className="fixed bottom-5 right-5 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lift transition hover:scale-105"
         >
-          <MessageCircle className="h-5 w-5" />
+          <WhatsAppIcon className="h-7 w-7" />
         </a>
       )}
     </div>
